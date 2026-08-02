@@ -1,0 +1,64 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments (this project uses an isolated conda env; if a venv
+# ever gets created alongside it, don't let it leak into the repo either)
+.venv/
+venv/
+env/
+ENV/
+
+# Testing / tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.cover
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model weights, dataset caches, checkpoints — large, regenerable via
+# scripts/*.py and HF Hub downloads, never belongs in git
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.bin
+checkpoints/
+runs/
+wandb/
+mlruns/
+outputs/
+data/raw/
+data/cache/
+*.jsonl.gz
+
+# Local scratch / experiment output
+scratch/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,10 @@
+torch
+transformers
+numpy
+tqdm
+pytest
+llmlingua
+datasets
+accelerate
+openai
+python-dotenv
