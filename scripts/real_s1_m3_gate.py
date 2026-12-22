@@ -53,13 +53,13 @@ def compress_with_retention(backbone: Backbone, retention: RetentionHead, full_t
 
 def main() -> int:
     print("Loading MeetingBank sample, filtering to short, multi-chunk transcripts (<= 1500 chars, >1 span)...")
-    triples = meetingbank.load(split="train", limit=300)
+    triples = meetingbank.load(split="train", limit=1500)
     # Single-chunk transcripts confuse the teacher-labeling prompt (there's
     # nothing to distinguish "load-bearing" from — observed live: gpt-4o-mini
     # returned an unrelated label count for a 1-candidate triple). Filtering
     # to >1 chunk is also the right scope for retention supervision anyway.
     short = [t for t in triples if len(" ".join(t.candidates)) <= 1500 and len(t.candidates) > 1]
-    train_triples, eval_triples = short[:8], short[8:14]
+    train_triples, eval_triples = short[:40], short[40:60]
     print(f"Train: {len(train_triples)}  Eval (held out): {len(eval_triples)}\n")
 
     backbone = Backbone(device="cpu")
@@ -78,7 +78,7 @@ def main() -> int:
         return 1
 
     print("Training S1 (frozen backbone) on real teacher labels...")
-    trainer = S1Trainer(backbone, retention, S1Config(epochs=5, batch_size=4, train_backbone=False))
+    trainer = S1Trainer(backbone, retention, S1Config(epochs=10, batch_size=4, train_backbone=False))
     losses = trainer.fit(examples)
     print(f"loss[0]={losses[0]:.4f}  loss[-1]={losses[-1]:.4f}\n")
 

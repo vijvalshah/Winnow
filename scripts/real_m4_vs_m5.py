@@ -66,8 +66,8 @@ def build_compiler(backbone, action_space):
 
 def main() -> int:
     print("Loading real MeetingBank triples...")
-    triples_all = meetingbank.load(split="train", limit=300)
-    triples = [t for t in triples_all if len(" ".join(t.candidates)) <= 1200 and len(t.candidates) > 1][:4]
+    triples_all = meetingbank.load(split="train", limit=1000)
+    triples = [t for t in triples_all if len(" ".join(t.candidates)) <= 1200 and len(t.candidates) > 1][:16]
     print(f"Using {len(triples)} triples.\n")
 
     backbone = Backbone(device="cpu")
@@ -94,7 +94,7 @@ def main() -> int:
 
     s4 = S4Trainer(
         backbone, compiler_m4.routing_head, fidelity_reward,
-        S4Config(epochs=3, group_size=8, lr=1e-3, entropy_coef=0.2),
+        S4Config(epochs=6, group_size=8, lr=5e-4, entropy_coef=0.3),
     )
     s4_losses = s4.fit(triples)
     print(f"S4 losses: {[round(l, 3) for l in s4_losses]}")
@@ -105,7 +105,7 @@ def main() -> int:
     reward = AcceptanceReward(metric_fn=bleu, weights=CostWeights(lambda_tok=1e-5, lambda_ret=1e-4, lambda_lat=0.0))
     s5 = S5Trainer(
         compiler_m5, reward, retriever,
-        S5Config(epochs=3, group_size=8, lr=1e-3, entropy_coef=0.2, budget=1.0),
+        S5Config(epochs=6, group_size=8, lr=5e-4, entropy_coef=0.3, budget=1.0),
     )
     s5_losses = s5.fit(triples)
     print(f"S5 losses: {[round(l, 3) for l in s5_losses]}")

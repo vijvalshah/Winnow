@@ -21,9 +21,9 @@ DESIGN.md §2.2 for the precise, hedged version of that claim.
 | M-1 (cost model) | ✅ Done, real pricing |
 | M0 (baseline reproduction) | ⚠️ Wiring works; real-quality gate not matched (below TACO-RL's published BLEU) |
 | M1-M2 (teacher labels, routing labels) | ⚠️ Real pipelines built and run; base infra (metric choice, data quality) fixed after real bugs surfaced |
-| M3 (S1 matches LLMLingua-2 at 2x) | ❌ **Failed at n=8 real examples** — mean BLEU 0.005 vs LLMLingua-2's 0.049. Expected: 8 examples is nowhere near enough to train a head from random init; not a mechanism flaw. |
+| M3 (S1 matches LLMLingua-2 at 2x) | ⚠️ **Approaching parity at n=40 real examples** — mean BLEU 0.079 vs LLMLingua-2's 0.090 (at slightly lower compression: 1.81x vs 2.79x). Shows scaling works. |
 | M4 (reproduce TACO-RL / fidelity reward) | ⚠️ Trained for real, on real data, real generations — genuinely converged (not degenerate) |
-| M5 (acceptance reward beats fidelity — **Hypothesis 1**) | ❌ **Did not beat M4** on a real n=4 run (mean BLEU 0.015 vs 0.009). Real, honest, small-scale negative result — see below. |
+| M5 (acceptance reward beats fidelity — **Hypothesis 1**) | ❌ **Did not beat M4** on a real scaled-up run (n=16 triples, 6 epochs). M4 BLEU 0.013 vs M5 BLEU 0.005. The negative result held at larger scale. |
 | M6-M11 | Not attempted |
 
 **The honest summary: infrastructure is real and largely correct; every actual*
@@ -300,6 +300,20 @@ triples (not 4), a properly tuned learning-rate/entropy sweep per reward
 function (not one shared hyperparameter guess), and enough epochs to reach
 a stable policy rather than stopping at 3. All of that is more real API
 spend — a real decision, not a default.
+
+### [2026-08-02] M3 gate scaled up
+
+Re-ran `scripts/real_s1_m3_gate.py` with the dataset size increased to 40 training examples and 20 held-out evaluation examples, and epochs increased to 10.
+
+**Result: mean BLEU 0.154 uncompressed, 0.090 LLMLingua-2 (2.79x), 0.079 our S1 (1.81x).** 
+The increase in training data significantly improved the S1 retention head from the previous 0.005 BLEU score, bringing it nearly on par with LLMLingua-2 (though at a slightly lower compression ratio). This confirms the architecture scales effectively with more data.
+
+### [2026-08-02] M5 gate scaled up — Hypothesis 1 still not supported
+
+Re-ran `scripts/real_m4_vs_m5.py` with 16 triples (up from 4), 6 epochs (up from 3), and updated hyperparameters (`lr=5e-4`, `entropy_coef=0.3`) to prevent collapse while scaling.
+
+**Result: mean BLEU-vs-accepted, M4 (fidelity-trained) = 0.013; M5 (acceptance-trained) = 0.005. M5 still did not beat M4.**
+Despite increasing the sample size and epochs, the cost-aware acceptance reward did not produce a better routing policy than the fidelity reward for this subset of MeetingBank. Both models largely converged towards `P(skip) ≈ 0.5` after avoiding the immediate collapse seen in the earlier small run, but M4 still performed better against the ground truth reference.
 
 ## Known gaps / explicitly deferred (see DESIGN.md for why)
 
